@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { Project, ProjectMember } from '../types';
 import { MemberModal } from './MemberModal';
+import { GLOBAL_INTERNAL_MEMBERS, GLOBAL_EXTERNAL_MEMBERS } from '../constants';
 
 interface ProjectMembersViewProps {
   project: Project;
@@ -442,6 +443,8 @@ export const ProjectMembersView: React.FC<ProjectMembersViewProps> = ({ project,
         onClose={() => setIsModalOpen(false)}
         onSave={handleSaveMember}
         member={editingMember}
+        globalInternalMembers={GLOBAL_INTERNAL_MEMBERS}
+        globalExternalMembers={GLOBAL_EXTERNAL_MEMBERS}
       />
     </div>
   );

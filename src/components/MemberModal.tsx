@@ -8,9 +8,11 @@ interface MemberModalProps {
   onClose: () => void;
   onSave: (member: ProjectMember) => void;
   member?: ProjectMember | null;
+  globalInternalMembers?: ProjectMember[];
+  globalExternalMembers?: ProjectMember[];
 }
 
-export const MemberModal: React.FC<MemberModalProps> = ({ isOpen, onClose, onSave, member }) => {
+export const MemberModal: React.FC<MemberModalProps> = ({ isOpen, onClose, onSave, member, globalInternalMembers, globalExternalMembers }) => {
   const [formData, setFormData] = useState<Partial<ProjectMember>>({
     name: '',
     title: '',
@@ -149,13 +151,32 @@ export const MemberModal: React.FC<MemberModalProps> = ({ isOpen, onClose, onSav
                 
                 <div className="space-y-2">
                   <label className="text-xs font-medium text-white/40 ml-1">姓名 <span className="text-red-500">*</span></label>
-                  <input
-                    required
-                    value={formData.name}
-                    onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition-all"
-                    placeholder="输入成员姓名"
-                  />
+                  {formData.category === '内部制作人员' && !member ? (
+                    <select
+                      value={formData.id || ''}
+                      onChange={e => {
+                        const selected = globalInternalMembers?.find(m => m.id === e.target.value);
+                        if (selected) {
+                          setFormData(prev => ({ ...prev, ...selected, category: '内部制作人员' }));
+                        }
+                      }}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition-all"
+                    >
+                      <option value="">-- 请选择内部成员 --</option>
+                      {globalInternalMembers?.map(m => (
+                        <option key={m.id} value={m.id}>{m.name}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      required
+                      disabled={formData.category === '内部制作人员'}
+                      value={formData.name}
+                      onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition-all disabled:opacity-50"
+                      placeholder="输入成员姓名"
+                    />
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -192,9 +213,10 @@ export const MemberModal: React.FC<MemberModalProps> = ({ isOpen, onClose, onSav
                       <label className="text-xs font-medium text-white/40 ml-1">所属部门 <span className="text-red-500">*</span></label>
                       <input
                         required
+                        disabled={!!member || !!formData.id}
                         value={formData.department}
                         onChange={e => setFormData(prev => ({ ...prev, department: e.target.value }))}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition-all"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30 transition-all disabled:opacity-50"
                       />
                     </div>
                     <div className="space-y-2">
